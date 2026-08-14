@@ -7,7 +7,11 @@ import {
 import { FACTORY_BRANCH_PREFIX, FACTORY_LABEL } from "../lib/constants.js";
 import { mentionPattern, resolveBotName } from "../lib/github/bot-name.js";
 import { githubCredentials } from "../lib/github/credentials.js";
-import { stampAutonomous, stampTrusted } from "../lib/trust.js";
+import {
+  stampAutonomous,
+  stampFactoryLabelIntake,
+  stampTrusted,
+} from "../lib/trust.js";
 
 /**
  * Commenter roles allowed to start a session by mentioning the agent.
@@ -248,7 +252,7 @@ export default githubChannel({
       return null;
     }
     return {
-      auth: stampAutonomous(defaultGitHubAuth(ctx), issue.issueNumber),
+      auth: stampFactoryLabelIntake(defaultGitHubAuth(ctx), issue.issueNumber),
       context: [FACTORY_INTAKE_TASK],
     };
   },
