@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@getunblocked/sdk':
+        specifier: ^0.2.1
+        version: 0.2.1
       '@github-tools/eve-extension':
         specifier: ^0.3.2
         version: 0.3.2(@vercel/connect@0.8.0(ai@7.0.63(zod@4.4.3))(eve@0.37.0(@vercel/blob@2.8.0)(ai@7.0.63(zod@4.4.3))(chokidar@4.0.3)(lru-cache@11.5.2)))(ai@7.0.63(zod@4.4.3))(eve@0.37.0(@vercel/blob@2.8.0)(ai@7.0.63(zod@4.4.3))(chokidar@4.0.3)(lru-cache@11.5.2))
@@ -122,6 +125,10 @@ packages:
   '@clack/prompts@1.7.0':
     resolution: {integrity: sha512-y7/yvZ2TPAnR9+jnc00klvNNLkJiXFFrQA/hlLCcxA9a2A4zQIOimyFQ9XfwYKiGD1fb5GY8vbKIIgO8d5Tb2A==}
     engines: {node: '>= 20.12.0'}
+
+  '@getunblocked/sdk@0.2.1':
+    resolution: {integrity: sha512-sT+7kN/kn0n0s6tq4/zzszSQm28bSSgj0XEEvAiE1LGYaAS1wYL3CXYZ5c28aI2Cq6msYqpYIH0o3SojkdovzA==}
+    engines: {node: '>=18'}
 
   '@github-tools/eve-extension@0.3.2':
     resolution: {integrity: sha512-CijPv26ey9Klr1PU1gAkTnBm8LRaGN3KCq5tu31JZKXxw+kpdr0B1GBmLbcC73BeLxIhCqydQ5pbGTuzEs8L+Q==}
@@ -1089,6 +1096,8 @@ snapshots:
       fast-string-width: 3.0.2
       fast-wrap-ansi: 0.2.2
       sisteransi: 1.0.5
+
+  '@getunblocked/sdk@0.2.1': {}
 
   '@github-tools/eve-extension@0.3.2(@vercel/connect@0.8.0(ai@7.0.63(zod@4.4.3))(eve@0.37.0(@vercel/blob@2.8.0)(ai@7.0.63(zod@4.4.3))(chokidar@4.0.3)(lru-cache@11.5.2)))(ai@7.0.63(zod@4.4.3))(eve@0.37.0(@vercel/blob@2.8.0)(ai@7.0.63(zod@4.4.3))(chokidar@4.0.3)(lru-cache@11.5.2))':
     dependencies:

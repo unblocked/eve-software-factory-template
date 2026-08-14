@@ -20,6 +20,7 @@
     "validate": "pnpm run check && pnpm run typecheck && eve info"
   },
   "dependencies": {
+    "@getunblocked/sdk": "^0.2.1",
     "@github-tools/eve-extension": "^0.3.2",
     "@vercel/blob": "^2.8.0",
     "@vercel/connect": "0.8.0",
