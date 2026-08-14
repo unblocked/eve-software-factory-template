@@ -38,20 +38,20 @@ There is no Unblocked MCP connection in `agent/connections/`. This avoids a seco
 
 ## Deployment configuration
 
-Set one server-side Vercel environment variable:
+Set these optional server-side Vercel environment variables:
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
 | `UNBLOCKED_API_TOKEN` | No | An Unblocked Team Access Token used for read-only context research |
-| `UNBLOCKED_ALLOW_AUTONOMOUS_CONTEXT` | No | Set to `true` only to allow context in unattended `factory`-label runs |
+| `UNBLOCKED_ALLOW_FACTORY_LABEL_CONTEXT` | No | Set to `true` only to allow context in unattended `factory`-label runs |
 
-The Deploy with Vercel buttons in the README include `UNBLOCKED_API_TOKEN`, so Vercel asks for it while it creates the project. Set `UNBLOCKED_ALLOW_AUTONOMOUS_CONTEXT` later only after the safety review described below. The factory is still usable without a token. In that case, the context integration quietly returns `not_configured` and the normal factory pipeline continues.
+The Deploy with Vercel buttons in the README include `UNBLOCKED_API_TOKEN`, so Vercel asks for it while it creates the project. Set `UNBLOCKED_ALLOW_FACTORY_LABEL_CONTEXT` later only after the safety review described below. The factory is still usable without a token. In that case, the context integration quietly returns `not_configured` and the normal factory pipeline continues.
 
 Create a Team Access Token in Unblocked under Settings, API Tokens. Scope the token to only the data sources that this factory needs. Do not use a browser-exposed variable name, put the token in source control, or paste it into an issue, prompt, artifact, commit, or pull request. See the [Unblocked API token guide](https://docs.getunblocked.com/api-reference/quickstart) for token creation and data-source scoping.
 
 Before the first useful result, connect and index the relevant GitHub repository and any supporting systems in the Unblocked organization. Typical sources are GitHub, Linear, Slack, and documentation. Unblocked only returns context from sources the token can access.
 
-By default, context runs only for callers the existing channel trust model marks as trusted: GitHub owners, members, and collaborators who mention Foreman, plus Linear workspace members. This is an enforced audience boundary. Unattended `factory`-label runs do not send context to Unblocked or receive context from it unless the deployer explicitly sets `UNBLOCKED_ALLOW_AUTONOMOUS_CONTEXT=true`. Before enabling that option, scope the token to sources that are safe for the target repository's outputs and confirm that the repository audience is appropriate.
+By default, context runs only for callers the existing channel trust model marks as trusted: GitHub owners, members, and collaborators who mention Foreman, plus Linear workspace members. This is an enforced audience boundary. Unattended `factory`-label runs do not send context to Unblocked or receive context from it unless the deployer explicitly sets `UNBLOCKED_ALLOW_FACTORY_LABEL_CONTEXT=true`. The setting does not enable context for unattended CI repair sessions. Before enabling it, scope the token to sources that are safe for the target repository's outputs and confirm that the repository audience is appropriate.
 
 For local development, put the token in a gitignored `.env` file or use `vercel env pull`. The token is read only in the app runtime. It never enters a station sandbox.
 

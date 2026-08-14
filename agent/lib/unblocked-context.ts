@@ -4,7 +4,7 @@ import { defineState } from "eve/context";
 import { defineTool } from "eve/tools";
 import { z } from "zod";
 import { FACTORY_REPO } from "./constants.js";
-import { isAutonomous, isTrusted } from "./trust.js";
+import { isFactoryLabelIntake, isTrusted } from "./trust.js";
 
 // Contract: docs/unblocked-context.md
 
@@ -304,8 +304,8 @@ const additionalRequest = (
 
 const canReadUnblockedContext = (auth: SessionAuthContext | null): boolean =>
   isTrusted(auth) ||
-  (process.env.UNBLOCKED_ALLOW_AUTONOMOUS_CONTEXT === "true" &&
-    isAutonomous(auth));
+  (process.env.UNBLOCKED_ALLOW_FACTORY_LABEL_CONTEXT === "true" &&
+    isFactoryLabelIntake(auth));
 
 const isSafeSourceUrl = (value: string): boolean => {
   try {

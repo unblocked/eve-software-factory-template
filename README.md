@@ -49,7 +49,7 @@ Configuration (see `.env.example`):
 | `FACTORY_BOT_NAME` | No | the GitHub App's slug | The `@mention` name, resolved from the connector automatically when unset |
 | `GITHUB_CONNECTOR` / `LINEAR_CONNECTOR` | Yes | — | Set automatically from Vercel Connect connector UIDs |
 | `UNBLOCKED_API_TOKEN` | No | — | Scoped Unblocked Team Access Token for read-only organization context; see the [integration guide](docs/unblocked-context.md) |
-| `UNBLOCKED_ALLOW_AUTONOMOUS_CONTEXT` | No | `false` | Enables Unblocked context for unattended `factory`-label runs only after an explicit safety review |
+| `UNBLOCKED_ALLOW_FACTORY_LABEL_CONTEXT` | No | `false` | Enables Unblocked context for unattended `factory`-label runs only after an explicit safety review |
 
 ## Local development
 

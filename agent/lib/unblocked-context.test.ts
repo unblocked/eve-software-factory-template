@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, test } from "node:test";
 import type { SessionAuthContext } from "eve/context";
+import { stampAutonomous, stampFactoryLabelIntake } from "./trust.js";
 
 process.env.FACTORY_REPO = "acme/widgets";
 process.env.LINEAR_CONNECTOR = "linear/test";
@@ -37,12 +38,51 @@ const untrustedGithubAuth = (
 
 const autonomousGithubAuth = (
   attributes: Readonly<Record<string, string>>
-): SessionAuthContext => ({
-  attributes,
-  authenticator: "github-webhook",
-  principalId: "github:foreman-factory",
-  principalType: "service",
-});
+): SessionAuthContext =>
+  stampAutonomous(
+    {
+      attributes,
+      authenticator: "github-webhook",
+      principalId: "github:42",
+      principalType: "user",
+    },
+    42
+  );
+
+const factoryLabelGithubAuth = (
+  attributes: Readonly<Record<string, string>>
+): SessionAuthContext =>
+  stampFactoryLabelIntake(
+    {
+      attributes,
+      authenticator: "github-webhook",
+      principalId: "github:42",
+      principalType: "user",
+    },
+    42
+  );
+
+const withEnvironment = async (
+  name: string,
+  value: string | undefined,
+  action: () => Promise<void>
+): Promise<void> => {
+  const originalValue = process.env[name];
+  if (value === undefined) {
+    delete process.env[name];
+  } else {
+    process.env[name] = value;
+  }
+  try {
+    await action();
+  } finally {
+    if (originalValue === undefined) {
+      delete process.env[name];
+    } else {
+      process.env[name] = originalValue;
+    }
+  }
+};
 
 describe("Unblocked context", () => {
   let originalInfo: typeof console.info;
@@ -239,46 +279,110 @@ describe("Unblocked context", () => {
     assert.equal(created, false);
   });
 
-  test("permits autonomous context only after explicit deployer opt-in", async () => {
-    const originalValue = process.env.UNBLOCKED_ALLOW_AUTONOMOUS_CONTEXT;
-    process.env.UNBLOCKED_ALLOW_AUTONOMOUS_CONTEXT = "true";
-    try {
-      let created = false;
-      const context = createUnblockedContext({
-        createResearcher: () => {
-          created = true;
-          return {
-            research: () =>
-              Promise.resolve({
-                effort: "medium",
-                sources: [
-                  {
-                    url: "https://github.com/acme/widgets/issues/42",
-                  },
-                ],
-                summary: "Autonomous context is explicitly enabled.",
-              }),
-          };
-        },
-        getToken: () => "test-token",
-      });
+  test("does not send factory-label context before explicit deployer opt-in", async () => {
+    await withEnvironment(
+      "UNBLOCKED_ALLOW_FACTORY_LABEL_CONTEXT",
+      undefined,
+      async () => {
+        let created = false;
+        const context = createUnblockedContext({
+          createResearcher: () => {
+            created = true;
+            return {
+              research: () =>
+                Promise.resolve({
+                  effort: "medium",
+                  sources: [],
+                  summary: "",
+                }),
+            };
+          },
+          getToken: () => "test-token",
+        });
 
-      const packet = await context.loadBaseline(
-        autonomousGithubAuth({
-          issue_number: "42",
-          repository: "acme/widgets",
-        })
-      );
+        const packet = await context.loadBaseline(
+          factoryLabelGithubAuth({
+            issue_number: "42",
+            repository: "acme/widgets",
+          })
+        );
 
-      assert.equal(packet.status, "available");
-      assert.equal(created, true);
-    } finally {
-      if (originalValue === undefined) {
-        delete process.env.UNBLOCKED_ALLOW_AUTONOMOUS_CONTEXT;
-      } else {
-        process.env.UNBLOCKED_ALLOW_AUTONOMOUS_CONTEXT = originalValue;
+        assert.equal(packet.status, "not_applicable");
+        assert.equal(created, false);
       }
-    }
+    );
+  });
+
+  test("does not send CI-repair context after factory-label opt-in", async () => {
+    await withEnvironment(
+      "UNBLOCKED_ALLOW_FACTORY_LABEL_CONTEXT",
+      "true",
+      async () => {
+        let created = false;
+        const context = createUnblockedContext({
+          createResearcher: () => {
+            created = true;
+            return {
+              research: () =>
+                Promise.resolve({
+                  effort: "medium",
+                  sources: [],
+                  summary: "",
+                }),
+            };
+          },
+          getToken: () => "test-token",
+        });
+
+        const packet = await context.loadBaseline(
+          autonomousGithubAuth({
+            pull_request_number: "42",
+            repository: "acme/widgets",
+          })
+        );
+
+        assert.equal(packet.status, "not_applicable");
+        assert.equal(created, false);
+      }
+    );
+  });
+
+  test("permits factory-label context only after explicit deployer opt-in", async () => {
+    await withEnvironment(
+      "UNBLOCKED_ALLOW_FACTORY_LABEL_CONTEXT",
+      "true",
+      async () => {
+        let created = false;
+        const context = createUnblockedContext({
+          createResearcher: () => {
+            created = true;
+            return {
+              research: () =>
+                Promise.resolve({
+                  effort: "medium",
+                  sources: [
+                    {
+                      url: "https://github.com/acme/widgets/issues/42",
+                    },
+                  ],
+                  summary: "Autonomous context is explicitly enabled.",
+                }),
+            };
+          },
+          getToken: () => "test-token",
+        });
+
+        const packet = await context.loadBaseline(
+          factoryLabelGithubAuth({
+            issue_number: "42",
+            repository: "acme/widgets",
+          })
+        );
+
+        assert.equal(packet.status, "available");
+        assert.equal(created, true);
+      }
+    );
   });
 
   test("filters unsafe sources and treats incomplete results as no context", async () => {

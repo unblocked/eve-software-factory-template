@@ -52,6 +52,8 @@ export function stampTrusted(auth: SessionAuthContext): SessionAuthContext {
  */
 export const INTAKE_ISSUE_ATTRIBUTE = "intakeIssue";
 
+export const FACTORY_LABEL_INTAKE_ATTRIBUTE = "factoryLabelIntake";
+
 /**
  * Rewrites a channel auth into the unattended factory principal, carrying the
  * intake issue number.
@@ -74,6 +76,20 @@ export function stampAutonomous(
     },
     principalId: AUTONOMOUS_PRINCIPAL,
     principalType: "service",
+  };
+}
+
+export function stampFactoryLabelIntake(
+  auth: SessionAuthContext,
+  intakeIssue: number
+): SessionAuthContext {
+  const autonomous = stampAutonomous(auth, intakeIssue);
+  return {
+    ...autonomous,
+    attributes: {
+      ...autonomous.attributes,
+      [FACTORY_LABEL_INTAKE_ATTRIBUTE]: "true",
+    },
   };
 }
 
@@ -100,6 +116,14 @@ export function intakeIssueNumber(
  */
 export function isAutonomous(auth: SessionAuthContext | null): boolean {
   return auth !== null && auth.principalId === AUTONOMOUS_PRINCIPAL;
+}
+
+export function isFactoryLabelIntake(auth: SessionAuthContext | null): boolean {
+  return (
+    auth !== null &&
+    isAutonomous(auth) &&
+    auth.attributes[FACTORY_LABEL_INTAKE_ATTRIBUTE] === "true"
+  );
 }
 
 /**
