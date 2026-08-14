@@ -365,7 +365,7 @@ describe("Unblocked context", () => {
                       url: "https://github.com/acme/widgets/issues/42",
                     },
                   ],
-                  summary: "Autonomous context is explicitly enabled.",
+                  summary: "Factory-label context is explicitly enabled.",
                 }),
             };
           },

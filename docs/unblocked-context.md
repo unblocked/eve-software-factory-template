@@ -22,7 +22,7 @@ Foreman uses this information as reference data. It does not replace repository 
 - Give later stations a narrow, useful tool instead of a general search surface.
 - Keep the existing four-station pipeline, trust model, sandboxes, approvals, and storage unchanged.
 - Fail closed with respect to context: an absent token or unavailable Unblocked result must not block the factory or change its normal behavior.
-- Keep organization context out of untrusted and autonomous runs unless the deployer explicitly opts in.
+- Keep organization context out of untrusted and unattended runs unless the deployer explicitly opts in for factory-label intake.
 - Treat all returned text as untrusted external data.
 - Keep the Vercel deployment path simple for an open-source user.
 
@@ -38,14 +38,14 @@ There is no Unblocked MCP connection in `agent/connections/`. This avoids a seco
 
 ## Deployment configuration
 
-Set these optional server-side Vercel environment variables:
+Set these server-side Vercel environment variables:
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `UNBLOCKED_API_TOKEN` | No | An Unblocked Team Access Token used for read-only context research |
+| `UNBLOCKED_API_TOKEN` | Yes, for Deploy button | An Unblocked Team Access Token used for read-only context research |
 | `UNBLOCKED_ALLOW_FACTORY_LABEL_CONTEXT` | No | Set to `true` only to allow context in unattended `factory`-label runs |
 
-The Deploy with Vercel buttons in the README include `UNBLOCKED_API_TOKEN`, so Vercel asks for it while it creates the project. Set `UNBLOCKED_ALLOW_FACTORY_LABEL_CONTEXT` later only after the safety review described below. The factory is still usable without a token. In that case, the context integration quietly returns `not_configured` and the normal factory pipeline continues.
+The Deploy with Vercel buttons in the README require `UNBLOCKED_API_TOKEN`, so every direct deployment connects to the user's Unblocked organization. Set `UNBLOCKED_ALLOW_FACTORY_LABEL_CONTEXT` later only after the safety review described below. The code still supports a manual deployment without a token. In that case, the context integration quietly returns `not_configured` and the normal factory pipeline continues.
 
 Create a Team Access Token in Unblocked under Settings, API Tokens. Scope the token to only the data sources that this factory needs. Do not use a browser-exposed variable name, put the token in source control, or paste it into an issue, prompt, artifact, commit, or pull request. See the [Unblocked API token guide](https://docs.getunblocked.com/api-reference/quickstart) for token creation and data-source scoping.
 
@@ -69,7 +69,7 @@ Supported locators are:
 
 The baseline code sends fixed query and instruction templates. It does not include the user-supplied issue title, body, comment, branch name, or task text. That keeps an intake payload from changing the research instruction.
 
-The baseline is an attempt, not a dependency. It runs once per eligible analyst session when a token and a supported locator are present. An eligible session is trusted, or is an unattended session for which the deployer explicitly enabled autonomous context. A missing token, ineligible audience, no applicable locator, timeout, SDK error, empty summary, or result without usable citations does not inject anything into the analyst prompt.
+The baseline is an attempt, not a dependency. It runs once per eligible analyst session when a token and a supported locator are present. An eligible session is trusted, or is an unattended `factory`-label session for which the deployer explicitly enabled factory-label context. A missing token, ineligible audience, no applicable locator, timeout, SDK error, empty summary, or result without usable citations does not inject anything into the analyst prompt.
 
 ## On-demand context
 
