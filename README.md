@@ -21,7 +21,7 @@ Foreman takes tasks from GitHub and Linear, moves each one through four stations
 
 Each station is its own agent with its own instructions, sandbox, and tools. The Reviewer sees only the pushed branch, never the Implementer's reasoning. Between runs, Foreman keeps a **factory brain**: notes about your repository that every run starts from. See [the pipeline](https://ask-foreman.dev/docs/pipeline) and [factory memory](https://ask-foreman.dev/docs/memory) for the full picture.
 
-Foreman can also add concise, source-backed organizational context from Unblocked. It automatically looks up context at the planning stage, then gives the planning, implementation, and review stations a bounded tool for material gaps. The checkout and real diff remain authoritative. Read the [Unblocked context integration guide](docs/unblocked-context.md) for the architecture, trust rules, and setup.
+Foreman can also add concise, source-backed organizational context from Unblocked. It automatically looks up context at the planning stage for trusted sessions, then gives the planning, implementation, and review stations a bounded tool for material gaps. The checkout and real diff remain authoritative. Read the [Unblocked context integration guide](docs/unblocked-context.md) for the architecture, audience boundary, and setup.
 
 ## How work arrives
 
@@ -36,7 +36,7 @@ Foreman can also add concise, source-backed organizational context from Unblocke
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?project-name=foreman-unblocked-context&repository-name=eve-software-factory-template&repository-url=https%3A%2F%2Fgithub.com%2Fjeffrey-ng%2Feve-software-factory-template&env=FACTORY_REPO,FACTORY_LABEL,UNBLOCKED_API_TOKEN&envDefaults=%7B%22FACTORY_LABEL%22%3A%22factory%22%7D&envDescription=FACTORY_REPO%20is%20the%20owner%2Frepo%20the%20factory%20works%20on.%20FACTORY_LABEL%20is%20the%20issue%20label%20that%20starts%20the%20factory.%20UNBLOCKED_API_TOKEN%20is%20an%20optional%20scoped%20Unblocked%20Team%20Access%20Token%20for%20context%20research.&connect=%5B%7B%22type%22%3A%22github%22%2C%22env%22%3A%22GITHUB_CONNECTOR%22%2C%22triggers%22%3Atrue%2C%22triggerPath%22%3A%22%2Feve%2Fv1%2Fgithub%22%7D%2C%7B%22type%22%3A%22linear%22%2C%22env%22%3A%22LINEAR_CONNECTOR%22%2C%22triggers%22%3Atrue%2C%22triggerPath%22%3A%22%2Feve%2Fv1%2Flinear%22%7D%5D&stores=%5B%7B%22type%22%3A%22blob%22%2C%22access%22%3A%22public%22%7D%5D)
 
-The Vercel deploy flow sets up the **GitHub** connector, **Linear** connector, and **Vercel Blob** store. It also asks for `FACTORY_REPO`, `FACTORY_LABEL`, and an optional `UNBLOCKED_API_TOKEN`. Give it a scoped Unblocked Team Access Token to connect this deployment to your organization. The factory works without the token, but skips organization-context lookups.
+The Vercel deploy flow sets up the **GitHub** connector, **Linear** connector, and **Vercel Blob** store. It also asks for `FACTORY_REPO`, `FACTORY_LABEL`, and an optional `UNBLOCKED_API_TOKEN`. Give it a scoped Unblocked Team Access Token to connect this deployment to your organization. The factory works without the token, but skips organization-context lookups. Unattended `factory`-label runs stay off by default; read the guide before enabling them.
 
 Configuration (see `.env.example`):
 
@@ -49,6 +49,7 @@ Configuration (see `.env.example`):
 | `FACTORY_BOT_NAME` | No | the GitHub App's slug | The `@mention` name, resolved from the connector automatically when unset |
 | `GITHUB_CONNECTOR` / `LINEAR_CONNECTOR` | Yes | — | Set automatically from Vercel Connect connector UIDs |
 | `UNBLOCKED_API_TOKEN` | No | — | Scoped Unblocked Team Access Token for read-only organization context; see the [integration guide](docs/unblocked-context.md) |
+| `UNBLOCKED_ALLOW_AUTONOMOUS_CONTEXT` | No | `false` | Enables Unblocked context for unattended `factory`-label runs only after an explicit safety review |
 
 ## Local development
 
@@ -65,6 +66,7 @@ Hand the agent a task ("users report the password reset email arrives twice, fix
 ## Resources
 
 - [Foreman Docs](https://ask-foreman.dev/docs)
+- [Unblocked](https://getunblocked.com/)
 - [Vercel Connect](https://vercel.com/docs/connect)
 - [eve Documentation](https://eve.dev/docs/introduction)
 - [GitHub Tools eve Extension](https://github-tools.com/frameworks/eve-extension)

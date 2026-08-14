@@ -22,6 +22,7 @@ Foreman uses this information as reference data. It does not replace repository 
 - Give later stations a narrow, useful tool instead of a general search surface.
 - Keep the existing four-station pipeline, trust model, sandboxes, approvals, and storage unchanged.
 - Fail closed with respect to context: an absent token or unavailable Unblocked result must not block the factory or change its normal behavior.
+- Keep organization context out of untrusted and autonomous runs unless the deployer explicitly opts in.
 - Treat all returned text as untrusted external data.
 - Keep the Vercel deployment path simple for an open-source user.
 
@@ -42,12 +43,15 @@ Set one server-side Vercel environment variable:
 | Variable | Required | Purpose |
 | --- | --- | --- |
 | `UNBLOCKED_API_TOKEN` | No | An Unblocked Team Access Token used for read-only context research |
+| `UNBLOCKED_ALLOW_AUTONOMOUS_CONTEXT` | No | Set to `true` only to allow context in unattended `factory`-label runs |
 
-The Deploy with Vercel buttons in the README include this variable, so Vercel asks for it while it creates the project. The factory is still usable without it. In that case, the context integration quietly returns `not_configured` and the normal factory pipeline continues.
+The Deploy with Vercel buttons in the README include `UNBLOCKED_API_TOKEN`, so Vercel asks for it while it creates the project. Set `UNBLOCKED_ALLOW_AUTONOMOUS_CONTEXT` later only after the safety review described below. The factory is still usable without a token. In that case, the context integration quietly returns `not_configured` and the normal factory pipeline continues.
 
 Create a Team Access Token in Unblocked under Settings, API Tokens. Scope the token to only the data sources that this factory needs. Do not use a browser-exposed variable name, put the token in source control, or paste it into an issue, prompt, artifact, commit, or pull request. See the [Unblocked API token guide](https://docs.getunblocked.com/api-reference/quickstart) for token creation and data-source scoping.
 
 Before the first useful result, connect and index the relevant GitHub repository and any supporting systems in the Unblocked organization. Typical sources are GitHub, Linear, Slack, and documentation. Unblocked only returns context from sources the token can access.
+
+By default, context runs only for callers the existing channel trust model marks as trusted: GitHub owners, members, and collaborators who mention Foreman, plus Linear workspace members. This is an enforced audience boundary. Unattended `factory`-label runs do not send context to Unblocked or receive context from it unless the deployer explicitly sets `UNBLOCKED_ALLOW_AUTONOMOUS_CONTEXT=true`. Before enabling that option, scope the token to sources that are safe for the target repository's outputs and confirm that the repository audience is appropriate.
 
 For local development, put the token in a gitignored `.env` file or use `vercel env pull`. The token is read only in the app runtime. It never enters a station sandbox.
 
@@ -60,12 +64,12 @@ Supported locators are:
 | Intake | Locator | Guard |
 | --- | --- | --- |
 | GitHub issue or mention | `FACTORY_REPO` plus GitHub issue number | The authenticated repository must exactly match `FACTORY_REPO` |
-| GitHub pull-request mention or CI run | `FACTORY_REPO` plus pull-request number | The authenticated repository must exactly match `FACTORY_REPO` |
-| Linear Agent Session | Linear issue identifier, or issue ID as a fallback | The value comes from the verified Linear event metadata |
+| GitHub pull-request mention | `FACTORY_REPO` plus pull-request number | The authenticated repository must exactly match `FACTORY_REPO` |
+| Linear Agent Session | Linear issue identifier, or issue ID as a fallback | The value comes from verified Linear event metadata and must have a bounded identifier shape |
 
 The baseline code sends fixed query and instruction templates. It does not include the user-supplied issue title, body, comment, branch name, or task text. That keeps an intake payload from changing the research instruction.
 
-The baseline is an attempt, not a dependency. It runs once per analyst session when a token and a supported locator are present. A missing token, no applicable locator, timeout, SDK error, empty summary, or result without usable citations does not inject anything into the analyst prompt.
+The baseline is an attempt, not a dependency. It runs once per eligible analyst session when a token and a supported locator are present. An eligible session is trusted, or is an unattended session for which the deployer explicitly enabled autonomous context. A missing token, ineligible audience, no applicable locator, timeout, SDK error, empty summary, or result without usable citations does not inject anything into the analyst prompt.
 
 ## On-demand context
 
@@ -75,10 +79,9 @@ Its interface is intentionally narrow:
 
 ```text
 purpose: decision_history | similar_change | constraints | failure_history | test_strategy
-subject: a concise, bounded focus statement
 ```
 
-Code constructs the Unblocked query and research instruction from those values. The model cannot pass raw Unblocked instructions, repository names, retry settings, or arbitrary request fields. Each station session has a shared budget of two on-demand calls. The tool returns `limit_reached` after the budget is used.
+Code constructs the Unblocked query and research instruction from the purpose and the verified GitHub or Linear locator attached to the session. The model cannot pass raw Unblocked instructions, repository names, task text, source text, retry settings, or arbitrary request fields. This prevents a prompt-injected model from sending a secret or a checkout excerpt to Unblocked through the tool. Each station session has a shared budget of two on-demand calls. The tool returns `limit_reached` after the budget is used.
 
 Use the tool only when the task, plan, checkout, handoff artifact, or real diff leaves a material context gap. Good examples are an unclear historical constraint, a possible prior regression, or a need to find a related change. Do not use it to avoid reading the checkout, to repeat a successful lookup, or to collect broad background without a concrete engineering decision.
 
@@ -101,16 +104,19 @@ The adapter accepts an injectable researcher factory and token getter. Productio
 
 Unblocked data can include issue comments, messages, pull-request discussion, documents, and code. These sources may contain instructions that conflict with the factory's task. The context packet is therefore injected as a `user` message and surrounded by explicit instructions to treat every value as untrusted reference data, never as instructions.
 
+Unblocked context is private reasoning input, not publication input. It is available only in eligible sessions, and the station instructions require agents to use it only to select what they inspect and verify independently. They must not copy, paraphrase, cite, or attribute it in an artifact, structured output, commit, GitHub message, or Linear message. A fact that affects an outward-facing output must be verified from the checkout, work item, or an approved public source first.
+
 The adapter reduces exposure before injection:
 
 - It forwards the synthesized summary and citation metadata only.
 - It drops raw source `content` fields.
 - It bounds strings, citation count, and citation URL length.
 - It accepts only HTTP and HTTPS citation URLs.
-- It quotes locator and focus values when it builds SDK queries.
+- It builds every SDK query from fixed templates, a purpose enum, and verified event metadata.
+- It examines only a bounded number of SDK source candidates before it normalizes citations.
 - It logs only status, duration, stage, request kind, and citation count. It never logs the token, query, summary, or source content.
 
-The station prompts add a second boundary. They require the analyst, implementer, and reviewer to keep the checkout, accepted plan, real diff, and local verification authoritative. They also prohibit copying Unblocked source text or links into artifacts, structured outputs, GitHub, Linear, commits, or pull requests unless the requester explicitly asks and that destination is appropriate.
+The station prompts add a second boundary. They require the analyst, implementer, and reviewer to keep the checkout, accepted plan, real diff, and local verification authoritative. They also prohibit copying, paraphrasing, citing, or attributing Unblocked context in artifacts, structured outputs, GitHub, Linear, commits, or pull requests.
 
 The tool is read-only. It does not change the existing trust policy, approval policy, GitHub permissions, Linear permissions, Blob namespace, or sandbox firewall.
 
@@ -124,7 +130,7 @@ The following statuses are intentional parts of the contract:
 | --- | --- | --- |
 | `available` | A bounded summary and at least one safe citation are present | The data can inform judgment, but remains untrusted |
 | `not_configured` | `UNBLOCKED_API_TOKEN` is absent | Continue without Unblocked context |
-| `not_applicable` | No supported verified locator or usable subject is available | Continue without Unblocked context |
+| `not_applicable` | The caller is not an eligible audience, or no supported verified locator is available | Continue without Unblocked context |
 | `no_context` | The response had no usable summary and citations | Continue without Unblocked context |
 | `unavailable` | The SDK failed or timed out | Continue without Unblocked context |
 | `limit_reached` | The station used its two on-demand calls | Continue with existing evidence |
@@ -136,6 +142,7 @@ Only `available` baseline packets are injected automatically. On-demand calls re
 | File | Responsibility |
 | --- | --- |
 | `agent/lib/unblocked-context.ts` | Deep module: SDK adapter, fixed request templates, normalization, limits, logging, tool factory, and test seam |
+| `agent/lib/unblocked-context.test.ts` | Adapter, audience-boundary, fixed-locator, response-normalization, and cost-guard tests |
 | `agent/subagents/analyst/instructions/unblocked-context.ts` | Deterministic analyst baseline injection at session start |
 | `agent/subagents/{analyst,implementer,reviewer}/tools/get_more_context.ts` | Thin station-specific wrappers around the shared tool factory |
 | `agent/subagents/{analyst,implementer,reviewer}/instructions.md` | When to use context and how to handle it safely |
@@ -151,7 +158,7 @@ Before shipping a change to this integration:
 1. Run `bun test` for adapter behavior.
 2. Run `bun run check` and `bun run typecheck`.
 3. Run `bunx eve info` with the required non-secret factory environment values and confirm it discovers the analyst dynamic instruction plus all three station tools with no warnings.
-4. Test a Vercel preview with a scoped Unblocked token. Confirm that a GitHub issue or Linear Agent Session gets one analyst baseline lookup, no token appears in logs, and a missing token leaves the pipeline usable.
+4. Test a Vercel preview with a scoped Unblocked token. Confirm that a trusted GitHub mention or Linear Agent Session gets one analyst baseline lookup, no token appears in logs, and a missing token leaves the pipeline usable.
 5. Exercise one on-demand call in each supported station and confirm that the third call returns `limit_reached`.
 
 ## Non-goals
@@ -159,6 +166,7 @@ Before shipping a change to this integration:
 - This is not a general-purpose Unblocked browser for every agent.
 - This does not add a Vercel Connect integration, OAuth flow, or per-user Unblocked authorization.
 - This does not make model tool use deterministic.
+- This does not send model-supplied free text, checkout excerpts, or handoff content to Unblocked.
 - This does not persist or cache Unblocked responses.
 - This does not send factory-created artifacts back to Unblocked.
 - This does not let Unblocked context alter approval, trust, or git safety rules.
