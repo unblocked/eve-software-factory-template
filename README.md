@@ -1,6 +1,23 @@
 <img width="100%" alt="eve Software Factory Banner" src=".github/banner.png" />
 
-# eve Software Factory Template
+<p align="center">
+  <a href="https://getunblocked.com/?utm_source=github&utm_medium=readme&utm_campaign=eve_software_factory_template">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://getunblocked.com/public/unblocked-logo-wordmark-on-dark.svg">
+      <img src="https://getunblocked.com/public/unblocked-logo-wordmark.svg" alt="Unblocked" height="48">
+    </picture>
+    <h3 align="center">eve Software Factory Template</h3>
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://docs.getunblocked.com/?utm_source=github&utm_medium=readme&utm_campaign=eve_software_factory_template"><strong>Docs</strong></a> ·
+  <a href="https://docs.getunblocked.com/api-reference?utm_source=github&utm_medium=readme&utm_campaign=eve_software_factory_template"><strong>API</strong></a> ·
+  <a href="https://docs.getunblocked.com/changelog?utm_source=github&utm_medium=readme&utm_campaign=eve_software_factory_template"><strong>Changelog</strong></a> ·
+  <a href="https://getunblocked.com/?utm_source=github&utm_medium=readme&utm_campaign=eve_software_factory_template"><strong>Unblocked</strong></a>
+</p>
+
+---
 
 [![Docs](https://img.shields.io/badge/Documentation-000?style=flat-square&logo=readthedocs&logoColor=FFF&labelColor=000&color=000)](https://ask-foreman.dev/docs)
 [![Agent Stack](https://img.shields.io/badge/Agent%20Stack-000?style=flat-square&logo=vercel&logoColor=FFF&labelColor=000&color=000)](https://vercel.com/kb/agent-stack)
@@ -66,7 +83,7 @@ Hand the agent a task ("users report the password reset email arrives twice, fix
 ## Resources
 
 - [Foreman Docs](https://ask-foreman.dev/docs)
-- [Unblocked](https://getunblocked.com/)
+- [Unblocked](https://getunblocked.com/?utm_source=github&utm_medium=readme&utm_campaign=eve_software_factory_template)
 - [Vercel Connect](https://vercel.com/docs/connect)
 - [eve Documentation](https://eve.dev/docs/introduction)
 - [GitHub Tools eve Extension](https://github-tools.com/frameworks/eve-extension)
