@@ -1,5 +1,3 @@
-<img width="100%" alt="eve Software Factory Banner" src=".github/banner.png" />
-
 <p align="center">
   <a href="https://getunblocked.com/?utm_source=github&utm_medium=readme&utm_campaign=eve_software_factory_template">
     <picture>
@@ -18,6 +16,8 @@
 </p>
 
 ---
+
+<img width="100%" alt="eve Software Factory Banner" src=".github/banner.png" />
 
 [![Docs](https://img.shields.io/badge/Documentation-000?style=flat-square&logo=readthedocs&logoColor=FFF&labelColor=000&color=000)](https://ask-foreman.dev/docs)
 [![Agent Stack](https://img.shields.io/badge/Agent%20Stack-000?style=flat-square&logo=vercel&logoColor=FFF&labelColor=000&color=000)](https://vercel.com/kb/agent-stack)
